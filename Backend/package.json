@@ -16,6 +16,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@supabase/server": "^1.10.0",
     "@supabase/supabase-js": "^2.105.4",
     "ai": "^6.0.184",
     "cors": "^2.8.6",
