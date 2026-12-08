@@ -30,13 +30,16 @@ const navItems = [
     ],
   },
   {
-    label: "Programs",
+    label: "Professional Courses",
     path: "/programs",
     children: [
-      { label: "Youth Development", path: "/programs#software" },
-      { label: "Student Development Programme (Core Focus)", path: "/programs#datascience" },
-      { label: "Train-The-Trainer Programme", path: "/programs#cloud" },
-      { label: "Digital Workforce Empowerment Programme", path: "/programs#networking" },
+      { label: "Applied AI for Business", path: "/programs#applied-ai" },
+      { label: "AI Technical Add-on", path: "/programs#ai-technical-addon" },
+      { label: "Advanced AI", path: "/programs#advanced-ai" },
+      { label: "Cybersecurity Professional", path: "/programs#cybersecurity-professional" },
+      { label: "Why train with KIT", path: "/programs#why-kit" },
+      { label: "Who it's for", path: "/programs#who-its-for" },
+      { label: "Enquire", path: "/programs#enquire" },
     ],
   },
   {
