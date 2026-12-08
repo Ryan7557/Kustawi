@@ -164,7 +164,7 @@ const Index = () => {
               viewport={{ once: true }}
               className="font-display text-3xl md:text-4xl font-bold mb-4 text-foreground"
             >
-              Our Core Programmes
+              Professional Courses
             </motion.h2>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
@@ -173,7 +173,7 @@ const Index = () => {
               transition={{ delay: 0.1 }}
               className="text-muted-foreground font-body text-base md:text-lg"
             >
-              Integrated ICT & Artificial Intelligence capacity-building tailored for every stage of learning.
+              Practical AI and cybersecurity training for individuals, professionals and organisations.
             </motion.p>
           </div>
 
@@ -220,7 +220,7 @@ const Index = () => {
                 variant="outline"
                 className="border-primary text-primary hover:bg-primary hover:text-white font-semibold transition-all duration-300 px-8 py-5 h-auto rounded-xl"
               >
-                <Link to="/programs">View All Programmes</Link>
+                <Link to="/programs">View All Courses</Link>
               </Button>
             </motion.div>
           </div>
@@ -328,7 +328,7 @@ const Index = () => {
                   className="bg-white/10 border-2 border-white/25 text-white hover:bg-white/20 font-semibold px-8 py-6 h-auto text-base rounded-xl backdrop-blur-sm transition-colors"
                 >
                   <Link to="/programs">
-                    View Programmes <ChevronRight className="w-4 h-4 ml-1 inline" />
+                    View Courses <ChevronRight className="w-4 h-4 ml-1 inline" />
                   </Link>
                 </Button>
               </motion.div>
