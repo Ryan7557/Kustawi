@@ -36,10 +36,10 @@ const stats = [
 ];
 
 const programs = [
-  { title: "Youth Development", desc: "Modern frameworks with a scalable training programme providing affordable software development and digital skills training to youth.", path: "/programs#software" },
-  { title: "Student Development Programme (Core Focus)", desc: "Curriculum-integrated ICT and AI learning — progressive from primary to secondary level.", path: "/programs#datascience" },
-  { title: "Train-The-Trainer Programme", desc: "Build a national pool of certified ICT and AI educators.", path: "/programs#cloud" },
-  { title: "Digital Workforce Empowerment Programme", desc: "Digital upskilling and using new technologies to improve efficiency and output.", path: "/programs#networking" },
+  { title: "Applied AI for Business", desc: "A practical, non-technical introduction to using AI tools and strategies to solve real business problems.", path: "/programs#applied-ai" },
+  { title: "AI Technical Add-on", desc: "Hands-on foundations in data preparation, models, automation and connecting AI to existing workflows.", path: "/programs#ai-technical-addon" },
+  { title: "Advanced AI", desc: "Design, deploy and manage AI solutions, from machine learning to responsible AI governance.", path: "/programs#advanced-ai" },
+  { title: "Cybersecurity Professional", desc: "Job-focused training to protect systems, data and people from modern cyber threats.", path: "/programs#cybersecurity-professional" },
 ];
 
 const events = [
