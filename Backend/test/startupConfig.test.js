@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 
-test('server refuses to start with AI enabled and no OpenAI key', () => {
+test('server refuses to start when the selected provider key is missing', () => {
   const backendDirectory = path.resolve(__dirname, '..');
   const childEnv = {
     PATH: process.env.PATH || '',
@@ -12,6 +12,7 @@ test('server refuses to start with AI enabled and no OpenAI key', () => {
     TEMP: process.env.TEMP || '',
     TMP: process.env.TMP || '',
     AI_ENABLED: 'true',
+    AI_PROVIDER: 'openai',
     OPENAI_API_KEY: '',
   };
   const result = spawnSync(

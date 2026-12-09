@@ -121,7 +121,7 @@ const Team = () => {
                 {/* Social row */}
                 <div className="flex gap-3 mt-5 pt-4 border-t border-border">
                   <a
-                    href={`mailto:info@kustawi.ac.zw`}
+                    href="mailto:info@kit.ac.zw"
                     className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-secondary transition-colors"
                   >
                     <Mail className="w-4 h-4" />

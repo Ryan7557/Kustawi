@@ -47,6 +47,18 @@ test('returns organization-approved campus locations even without a database con
   ]);
 });
 
+test('lists the KIT website course catalog when the optional database catalog is unavailable', async () => {
+  const retriever = new KnowledgeRetriever({ client: null });
+  const results = await retriever.retrieve('What courses do you offer?');
+  assert.deepEqual(results.map((item) => item.source), [
+    'course: Applied AI for Business',
+    'course: AI Technical Add-on',
+    'course: Advanced AI',
+    'course: Cybersecurity Professional',
+  ]);
+  assert.equal(results.some((item) => item.content.includes('No coding background is needed')), true);
+});
+
 test('does not add campus context to unrelated questions containing where', async () => {
   const retriever = new KnowledgeRetriever({ client: null });
   assert.deepEqual(await retriever.retrieve('Where do neural networks learn patterns?'), []);

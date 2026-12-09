@@ -2,6 +2,12 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Local development
+
+From `Frontend`, copy `.env.example` to `.env.local` and fill in the values from the Supabase project and backend you want to use. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for conversations saved to Supabase and available across devices. Without them, conversations are saved in this browser only.
+
+The public site and chat can load without Supabase configured. Browser-local conversations are stored in this site's local storage and are not synced to other devices. Use only a Supabase publishable/anon key in frontend variables; never put service-role keys, Supabase secret keys, or AI provider keys in `.env.local`.
+
 ## Vercel deployment
 
 Create a Vercel project for the frontend with **Root Directory** set to `Frontend`. The checked-in `vercel.json` builds the Vite app to `dist` and rewrites client-side routes to `index.html`.

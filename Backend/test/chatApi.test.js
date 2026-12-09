@@ -44,10 +44,14 @@ test('allows the configured local frontend origin and not arbitrary origins', as
     const allowed = await fetch(`${baseUrl}/`, {
       headers: { Origin: 'http://localhost:8081' },
     });
+    const loopback = await fetch(`${baseUrl}/`, {
+      headers: { Origin: 'http://127.0.0.1:8081' },
+    });
     const denied = await fetch(`${baseUrl}/`, {
       headers: { Origin: 'https://untrusted.example' },
     });
     assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://localhost:8081');
+    assert.equal(loopback.headers.get('access-control-allow-origin'), 'http://127.0.0.1:8081');
     assert.equal(denied.headers.get('access-control-allow-origin'), null);
   });
 });

@@ -3,11 +3,12 @@ import { type UIMessage, DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Send, Plus, Trash2, MessageSquare, GraduationCap, Loader2, X, MessageCircle } from "lucide-react";
+import { Send, Plus, Trash2, MessageSquare, GraduationCap, Loader2, X, MessageCircle, History } from "lucide-react";
 import { Button } from "@/components/animate-ui/components/buttons/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { isSupabaseConfigured } from "@/integrations/supabase/client";
 import {
   listThreads,
   createThread,
@@ -22,10 +23,12 @@ type ThreadRow = { id: string; title: string; updated_at: string };
 export function ChatWidget({ compact = false }: { compact?: boolean }) {
   const [threads, setThreads] = useState<ThreadRow[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [loadedThreadId, setLoadedThreadId] = useState<string | null>(null);
   const [initial, setInitial] = useState<UIMessage[]>([]);
   const [loadingThread, setLoadingThread] = useState(false);
   const [threadError, setThreadError] = useState<string | null>(null);
   const [storageUnavailable, setStorageUnavailable] = useState(false);
+  const [localStorageMode, setLocalStorageMode] = useState(!isSupabaseConfigured());
   const [retryCount, setRetryCount] = useState(0);
   const savedCountRef = useRef(0);
 
@@ -35,26 +38,33 @@ export function ChatWidget({ compact = false }: { compact?: boolean }) {
     const bootstrap = async () => {
       setThreadError(null);
       setStorageUnavailable(false);
+      setLocalStorageMode(!isSupabaseConfigured());
       try {
         const t = await listThreads();
         if (cancelled) return;
+        let selectedThread = t[0];
         if (t.length === 0) {
           const id = await createThread("Welcome");
           if (cancelled) return;
-          setThreads([{ id, title: "Welcome", updated_at: new Date().toISOString() }]);
-          setActiveId(id);
-        } else {
-          setThreads(t);
-          setActiveId(t[0].id);
+          selectedThread = { id, title: "Welcome", updated_at: new Date().toISOString() };
         }
+        const messages = await loadMessages(selectedThread.id);
+        if (cancelled) return;
+        setThreads(t.length === 0 ? [selectedThread] : t);
+        setInitial(messages);
+        savedCountRef.current = messages.length;
+        setLoadedThreadId(selectedThread.id);
+        setActiveId(selectedThread.id);
       } catch (error) {
         if (!cancelled) {
           console.warn("Chat storage unavailable; starting a temporary conversation.", error);
           const id = "guest-" + Date.now();
           setInitial([]);
           savedCountRef.current = 0;
+          setLoadedThreadId(id);
           setThreads([{ id, title: "Temporary chat", updated_at: new Date().toISOString() }]);
           setActiveId(id);
+          setLocalStorageMode(false);
           setStorageUnavailable(true);
         }
       }
@@ -67,19 +77,25 @@ export function ChatWidget({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     if (!activeId) return;
     let cancelled = false;
-    setLoadingThread(true);
-    setThreadError(null);
-    if (activeId.startsWith("guest-")) {
-      setInitial([]);
-      savedCountRef.current = 0;
+    if (loadedThreadId === activeId) {
       setLoadingThread(false);
       return () => { cancelled = true; };
     }
+    if (activeId.startsWith("guest-")) {
+      setInitial([]);
+      savedCountRef.current = 0;
+      setLoadedThreadId(activeId);
+      setLoadingThread(false);
+      return () => { cancelled = true; };
+    }
+    setLoadingThread(true);
+    setThreadError(null);
     loadMessages(activeId)
       .then((msgs) => {
         if (cancelled) return;
         setInitial(msgs);
         savedCountRef.current = msgs.length;
+        setLoadedThreadId(activeId);
       })
       .catch((error) => {
         if (!cancelled) {
@@ -87,8 +103,10 @@ export function ChatWidget({ compact = false }: { compact?: boolean }) {
           const id = "guest-" + Date.now();
           setInitial([]);
           savedCountRef.current = 0;
+          setLoadedThreadId(id);
           setThreads([{ id, title: "Temporary chat", updated_at: new Date().toISOString() }]);
           setActiveId(id);
+          setLocalStorageMode(false);
           setStorageUnavailable(true);
         }
       })
@@ -96,7 +114,7 @@ export function ChatWidget({ compact = false }: { compact?: boolean }) {
         if (!cancelled) setLoadingThread(false);
       });
     return () => { cancelled = true; };
-  }, [activeId, retryCount]);
+  }, [activeId, loadedThreadId, retryCount]);
 
   if (threadError) {
     return (
@@ -124,21 +142,53 @@ export function ChatWidget({ compact = false }: { compact?: boolean }) {
       threads={threads}
       compact={compact}
       storageUnavailable={storageUnavailable}
+      localStorageMode={localStorageMode}
       onRetryStorage={() => setRetryCount((count) => count + 1)}
       onNewThread={async () => {
         try {
           const id = await createThread();
           setStorageUnavailable(false);
+          setLocalStorageMode(!isSupabaseConfigured());
           setThreads((p) => [{ id, title: "New chat", updated_at: new Date().toISOString() }, ...p]);
+          setInitial([]);
+          savedCountRef.current = 0;
+          setLoadedThreadId(id);
           setActiveId(id);
         } catch (err) {
           console.warn("Could not create thread on database, creating guest thread:", err);
           const id = "guest-" + Date.now();
+          setInitial([]);
+          savedCountRef.current = 0;
+          setLoadedThreadId(id);
           setThreads((p) => [{ id, title: "New chat", updated_at: new Date().toISOString() }, ...p]);
           setActiveId(id);
+          setLocalStorageMode(false);
+          setStorageUnavailable(true);
         }
       }}
-      onSelect={(id) => setActiveId(id)}
+      onSelect={async (id) => {
+        if (id === activeId) return;
+        setLoadingThread(true);
+        try {
+          const messages = await loadMessages(id);
+          setInitial(messages);
+          savedCountRef.current = messages.length;
+          setLoadedThreadId(id);
+          setActiveId(id);
+        } catch (error) {
+          console.warn("Could not load conversation; starting a temporary conversation.", error);
+          const guestId = "guest-" + Date.now();
+          setInitial([]);
+          savedCountRef.current = 0;
+          setLoadedThreadId(guestId);
+          setThreads([{ id: guestId, title: "Temporary chat", updated_at: new Date().toISOString() }]);
+          setActiveId(guestId);
+          setLocalStorageMode(false);
+          setStorageUnavailable(true);
+        } finally {
+          setLoadingThread(false);
+        }
+      }}
       onDelete={async (id) => {
         try {
           if (!id.startsWith("guest-")) {
@@ -152,9 +202,26 @@ export function ChatWidget({ compact = false }: { compact?: boolean }) {
         if (id === activeId) {
           if (next.length) setActiveId(next[0].id);
           else {
-            const nid = "guest-" + Date.now();
-            setThreads([{ id: nid, title: "New chat", updated_at: new Date().toISOString() }]);
-            setActiveId(nid);
+            try {
+              const nid = await createThread();
+              setInitial([]);
+              savedCountRef.current = 0;
+              setLoadedThreadId(nid);
+              setThreads([{ id: nid, title: "New chat", updated_at: new Date().toISOString() }]);
+              setActiveId(nid);
+              setLocalStorageMode(!isSupabaseConfigured());
+              setStorageUnavailable(false);
+            } catch (err) {
+              console.warn("Could not create a replacement chat thread:", err);
+              const nid = "guest-" + Date.now();
+              setInitial([]);
+              savedCountRef.current = 0;
+              setLoadedThreadId(nid);
+              setThreads([{ id: nid, title: "New chat", updated_at: new Date().toISOString() }]);
+              setActiveId(nid);
+              setLocalStorageMode(false);
+              setStorageUnavailable(true);
+            }
           }
         }
       }}
@@ -162,7 +229,7 @@ export function ChatWidget({ compact = false }: { compact?: boolean }) {
       onTitleSet={(title) => {
         if (!activeId.startsWith("guest-")) {
           renameThread(activeId, title).catch((err) =>
-            console.warn("Could not update thread title in database:", err)
+            console.warn("Could not update conversation title:", err)
           );
         }
         setThreads((p) => p.map((t) => (t.id === activeId ? { ...t, title } : t)));
@@ -177,6 +244,7 @@ function ChatShell({
   threads,
   compact,
   storageUnavailable,
+  localStorageMode,
   onRetryStorage,
   onNewThread,
   onSelect,
@@ -189,6 +257,7 @@ function ChatShell({
   threads: ThreadRow[];
   compact: boolean;
   storageUnavailable: boolean;
+  localStorageMode: boolean;
   onRetryStorage: () => void;
   onNewThread: () => void;
   onSelect: (id: string) => void;
@@ -216,6 +285,8 @@ function ChatShell({
 
 
   const [input, setInput] = useState("");
+  const [saveError, setSaveError] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const titleSetRef = useRef(initialMessages.some((m) => m.role === "user"));
@@ -231,10 +302,11 @@ function ChatShell({
       appendMessages(threadId, newOnes, saved)
         .then(() => {
           savedCountRef.current = messages.length;
+          setSaveError(false);
         })
         .catch((err) => {
-          console.warn("Could not save messages to database:", err);
-          savedCountRef.current = messages.length;
+          console.warn("Could not save chat messages:", err);
+          setSaveError(true);
         });
     } else {
       savedCountRef.current = messages.length;
@@ -317,11 +389,56 @@ function ChatShell({
             </div>
           </div>
           {compact && (
-            <Button onClick={onNewThread} size="sm" variant="ghost" className="gap-1">
-              <Plus className="size-3.5" /> New
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button
+                onClick={() => setHistoryOpen((open) => !open)}
+                size="sm"
+                variant="ghost"
+                className="gap-1"
+                aria-expanded={historyOpen}
+                aria-controls="chat-history"
+              >
+                <History className="size-3.5" /> History
+              </Button>
+              <Button onClick={onNewThread} size="sm" variant="ghost" className="gap-1">
+                <Plus className="size-3.5" /> New
+              </Button>
+            </div>
           )}
         </header>
+
+        {compact && historyOpen && (
+          <nav id="chat-history" aria-label="Conversation history" className="max-h-40 shrink-0 overflow-y-auto border-b bg-muted/30 p-2">
+            <ul className="space-y-1">
+              {threads.map((thread) => (
+                <li key={thread.id} className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelect(thread.id);
+                      setHistoryOpen(false);
+                    }}
+                    aria-current={thread.id === threadId ? "page" : undefined}
+                    className={cn(
+                      "min-w-0 flex-1 truncate rounded-md px-3 py-2 text-left text-sm hover:bg-accent",
+                      thread.id === threadId && "bg-accent font-medium",
+                    )}
+                  >
+                    {thread.title}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(thread.id)}
+                    aria-label={`Delete ${thread.title}`}
+                    className="shrink-0 rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-destructive"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         {storageUnavailable && (
           <div role="status" className="flex items-center justify-between gap-3 border-b bg-muted/50 px-4 py-2">
@@ -331,6 +448,18 @@ function ChatShell({
             <Button onClick={onRetryStorage} size="sm" variant="outline" className="shrink-0">
               Retry
             </Button>
+          </div>
+        )}
+        {localStorageMode && (
+          <div role="status" className="border-b bg-muted/50 px-4 py-2">
+            <p className="text-xs text-muted-foreground">
+              Chats are saved in this browser only and won’t sync to other devices.
+            </p>
+          </div>
+        )}
+        {saveError && (
+          <div role="alert" className="border-b bg-destructive/10 px-4 py-2">
+            <p className="text-xs text-destructive">This conversation could not be saved. Check your browser storage and try again.</p>
           </div>
         )}
 

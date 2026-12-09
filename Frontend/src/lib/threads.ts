@@ -1,5 +1,13 @@
-import { supabase } from "@/integrations/supabase/client";
+import { getSupabaseClient, isSupabaseConfigured } from "@/integrations/supabase/client";
 import type { UIMessage } from "ai";
+import {
+  appendLocalMessages,
+  createLocalThread,
+  deleteLocalThread,
+  listLocalThreads,
+  loadLocalMessages,
+  renameLocalThread,
+} from "@/lib/localThreads";
 
 const VISITOR_KEY = "kit_visitor_id";
 
@@ -14,8 +22,9 @@ export function getVisitorId(): string {
 }
 
 export async function listThreads() {
+  if (!isSupabaseConfigured()) return listLocalThreads();
   const visitorId = getVisitorId();
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from("chat_threads")
     .select("id,title,updated_at")
     .eq("visitor_id", visitorId)
@@ -25,8 +34,9 @@ export async function listThreads() {
 }
 
 export async function createThread(title = "New chat"): Promise<string> {
+  if (!isSupabaseConfigured()) return createLocalThread(title);
   const visitorId = getVisitorId();
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseClient()
     .from("chat_threads")
     .insert({ visitor_id: visitorId, title })
     .select("id")
@@ -36,16 +46,25 @@ export async function createThread(title = "New chat"): Promise<string> {
 }
 
 export async function deleteThread(id: string) {
-  const { error } = await supabase.from("chat_threads").delete().eq("id", id);
+  if (id.startsWith("local-")) {
+    deleteLocalThread(id);
+    return;
+  }
+  const { error } = await getSupabaseClient().from("chat_threads").delete().eq("id", id);
   if (error) throw error;
 }
 
 export async function renameThread(id: string, title: string) {
-  await supabase.from("chat_threads").update({ title }).eq("id", id);
+  if (id.startsWith("local-")) {
+    renameLocalThread(id, title);
+    return;
+  }
+  await getSupabaseClient().from("chat_threads").update({ title }).eq("id", id);
 }
 
 export async function loadMessages(threadId: string): Promise<UIMessage[]> {
-  const { data, error } = await supabase
+  if (threadId.startsWith("local-")) return loadLocalMessages(threadId);
+  const { data, error } = await getSupabaseClient()
     .from("chat_messages")
     .select("id,role,parts,ordinal")
     .eq("thread_id", threadId)
@@ -60,12 +79,17 @@ export async function loadMessages(threadId: string): Promise<UIMessage[]> {
 
 export async function appendMessages(threadId: string, messages: UIMessage[], startOrdinal: number) {
   if (!messages.length) return;
+  if (threadId.startsWith("local-")) {
+    appendLocalMessages(threadId, messages, startOrdinal);
+    return;
+  }
   const rows = messages.map((m, i) => ({
     thread_id: threadId,
     role: m.role,
-    parts: m.parts as unknown as any,
+    parts: m.parts,
     ordinal: startOrdinal + i,
   }));
+  const supabase = getSupabaseClient();
   await supabase.from("chat_messages").insert(rows);
   await supabase.from("chat_threads").update({ updated_at: new Date().toISOString() }).eq("id", threadId);
 }

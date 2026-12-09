@@ -51,6 +51,74 @@ test('does not call the model when no approved knowledge is available', async ()
   assert.deepEqual(output, [NO_KNOWLEDGE_RESPONSE]);
 });
 
+test('answers course catalog requests from approved content when Gemini is rate limited', async () => {
+  const warnings = [];
+  const service = new ChatService({
+    knowledgeRetriever: {
+      retrieve: async () => [
+        {
+          source: 'course: Applied AI for Business',
+          content: JSON.stringify({
+            name: 'Applied AI for Business',
+            description: 'A practical introduction to AI tools.',
+          }),
+        },
+        {
+          source: 'course: Cybersecurity Professional',
+          content: JSON.stringify({ name: 'Cybersecurity Professional' }),
+        },
+      ],
+    },
+    provider: {
+      stream: async function* () {
+        throw Object.assign(new Error('provider is busy'), { code: 'AI_RATE_LIMITED' });
+      },
+    },
+    logger: { warn: (...args) => warnings.push(args) },
+  });
+  const output = [];
+  for await (const chunk of service.stream([
+    { role: 'user', content: 'What courses do you offer?' },
+  ])) output.push(chunk);
+
+  assert.equal(output.length, 1);
+  assert.match(output[0], /Applied AI for Business/);
+  assert.match(output[0], /A practical introduction to AI tools/);
+  assert.match(output[0], /Cybersecurity Professional/);
+  assert.equal(warnings[0][1].code, 'AI_RATE_LIMITED');
+});
+
+test('does not replace general answers or partially streamed replies when Gemini is rate limited', async () => {
+  for (const [messages, partial] of [
+    [[{ role: 'user', content: 'Explain AI literacy.' }], false],
+    [
+      [{ role: 'user', content: 'What courses do you offer?' }],
+      true,
+    ],
+  ]) {
+    const service = new ChatService({
+      knowledgeRetriever: {
+        retrieve: async () => [{
+          source: 'course: Applied AI for Business',
+          content: JSON.stringify({ name: 'Applied AI for Business' }),
+        }],
+      },
+      provider: {
+        stream: async function* () {
+          if (partial) yield 'Partial response.';
+          throw Object.assign(new Error('provider is busy'), { code: 'AI_RATE_LIMITED' });
+        },
+      },
+    });
+    await assert.rejects(
+      async () => {
+        for await (const _chunk of service.stream(messages)) { /* expected error */ }
+      },
+      (error) => error.code === 'AI_RATE_LIMITED',
+    );
+  }
+});
+
 test('allows general computing and AI literacy explanations without asserting KIT offerings', async () => {
   let prompt;
   const service = new ChatService({

@@ -1,6 +1,7 @@
 const { AiError } = require('../../utils/aiErrors');
 const { buildPrompt } = require('./promptBuilder');
 const { getLatestUserMessage, normalizeMessages } = require('../conversations/conversationManager');
+const { requestsCourseCatalog } = require('../knowledge/knowledgeRetriever');
 
 const NO_KNOWLEDGE_RESPONSE =
   "I couldn't find approved KIT information to confirm that. Please contact KIT admissions for the latest details.";
@@ -19,9 +20,10 @@ function requiresApprovedKnowledge(query) {
 }
 
 class ChatService {
-  constructor({ provider, knowledgeRetriever }) {
+  constructor({ provider, knowledgeRetriever, logger = console }) {
     this.provider = provider;
     this.knowledgeRetriever = knowledgeRetriever;
+    this.logger = logger;
   }
 
   async *stream(messages, { signal } = {}) {
@@ -34,18 +36,42 @@ class ChatService {
     }
 
     let receivedText = false;
-    for await (const delta of this.provider.stream(buildPrompt(history, documents), { signal })) {
-      if (typeof delta !== 'string') {
-        throw new AiError(
-          'AI_INVALID_RESPONSE',
-          'The assistant returned an invalid response.',
-          502,
-        );
+    try {
+      for await (const delta of this.provider.stream(buildPrompt(history, documents), { signal })) {
+        if (typeof delta !== 'string') {
+          throw new AiError(
+            'AI_INVALID_RESPONSE',
+            'The assistant returned an invalid response.',
+            502,
+          );
+        }
+        if (delta) {
+          receivedText = true;
+          yield delta;
+        }
       }
-      if (delta) {
-        receivedText = true;
-        yield delta;
+    } catch (error) {
+      if (error?.code !== 'AI_RATE_LIMITED' || receivedText || !requestsCourseCatalog(query)) {
+        throw error;
       }
+
+      const courses = documents
+        .filter((document) => document.source.startsWith('course:'))
+        .map((document) => {
+          try {
+            const course = JSON.parse(document.content);
+            return `- **${course.name}**${course.description ? `: ${course.description}` : ''}`;
+          } catch {
+            return `- ${document.source.slice('course: '.length)}`;
+          }
+        });
+      if (courses.length === 0) throw error;
+
+      this.logger.warn('Gemini rate limited; returning approved course catalog.', {
+        code: error.code,
+      });
+      yield `The AI assistant is temporarily busy, but here are the courses currently listed by KIT:\n\n${courses.join('\n')}\n\nFor current schedules, fees, or entry requirements, please contact KIT admissions.`;
+      return;
     }
 
     if (!receivedText) {

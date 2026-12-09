@@ -1,6 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { OpenAiProviderClient } = require('../src/services/ai/providerClient');
+const {
+  GeminiProviderClient,
+  OpenAiProviderClient,
+  createProviderClient,
+} = require('../src/services/ai/providerClient');
 
 function providerConfig() {
   return {
@@ -12,6 +16,102 @@ function providerConfig() {
     maxRetries: 0,
   };
 }
+
+function geminiConfig() {
+  return {
+    provider: 'gemini',
+    apiKey: 'test-gemini-secret',
+    model: 'gemini-test',
+    temperature: 0.4,
+    maxOutputTokens: 300,
+    timeoutMs: 3000,
+  };
+}
+
+test('streams Gemini text with system instruction and generation settings', async () => {
+  let request;
+  let requestOptions;
+  const controller = new AbortController();
+  const provider = new GeminiProviderClient(geminiConfig(), {
+    interactions: {
+      create: async (params, options) => {
+        request = params;
+        requestOptions = options;
+        return (async function* () {
+          yield { event_type: 'step.delta', delta: { type: 'text', text: 'Hello' } };
+          yield { event_type: 'step.delta', delta: { type: 'text', text: ' KIT' } };
+          yield { event_type: 'interaction.completed', interaction: { status: 'completed' } };
+        })();
+      },
+    },
+  });
+  const chunks = [];
+  for await (const chunk of provider.stream([
+    { role: 'system', content: 'Be helpful.' },
+    { role: 'user', content: 'What courses?' },
+    { role: 'assistant', content: 'Earlier answer.' },
+  ], { signal: controller.signal })) chunks.push(chunk);
+
+  assert.deepEqual(chunks, ['Hello', ' KIT']);
+  assert.equal(request.model, 'gemini-test');
+  assert.equal(
+    request.input,
+    'User:\nWhat courses?\n\nAssistant:\nEarlier answer.',
+  );
+  assert.equal(request.system_instruction, 'Be helpful.');
+  assert.equal(request.generation_config.temperature, 0.4);
+  assert.equal(request.generation_config.max_output_tokens, 300);
+  assert.equal(request.store, false);
+  assert.equal(request.stream, true);
+  assert.equal(requestOptions.signal, controller.signal);
+  assert.equal(requestOptions.timeout_ms, 3000);
+});
+
+test('selects Gemini for the Gemini provider configuration', () => {
+  assert.ok(createProviderClient(geminiConfig()) instanceof GeminiProviderClient);
+});
+
+test('maps Gemini SDK failures and streamed errors to safe provider errors', async () => {
+  for (const create of [
+    async () => { throw Object.assign(new Error('private provider details'), { status: 429 }); },
+    async () => (async function* () {
+      yield { event_type: 'error', error: { code: 429, message: 'private provider details' } };
+    })(),
+  ]) {
+    const provider = new GeminiProviderClient(geminiConfig(), {
+      interactions: { create },
+    });
+    await assert.rejects(
+      async () => {
+        for await (const _chunk of provider.stream([])) { /* expected error */ }
+      },
+      (error) => error.code === 'AI_RATE_LIMITED' &&
+        error.status === 429 &&
+        !error.message.includes('private provider details'),
+    );
+  }
+});
+
+test('rejects malformed Gemini stream text', async () => {
+  const provider = new GeminiProviderClient(geminiConfig(), {
+    interactions: {
+      create: async () => (async function* () {
+        yield { event_type: 'step.delta', delta: { type: 'text', text: 42 } };
+      })(),
+    },
+  });
+  await assert.rejects(
+    async () => {
+      for await (const _chunk of provider.stream([])) { /* expected error */ }
+    },
+    (error) => error.code === 'AI_INVALID_RESPONSE',
+  );
+});
+
+test('uses the official Google GenAI SDK client with the backend key', () => {
+  const provider = new GeminiProviderClient(geminiConfig());
+  assert.equal(provider.client.apiKey, 'test-gemini-secret');
+});
 
 test('streams provider text and sends configured generation parameters', async () => {
   let request;

@@ -177,7 +177,7 @@ const Programs = () => (
         <GraduationCap className="w-10 h-10 text-secondary mx-auto mb-4" />
         <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Start your learning journey</h2>
         <p className="text-primary-foreground/75 text-lg mb-7">Ask about course dates, corporate packages and tailored in-house training.</p>
-        <a href="mailto:kit@ac.zw" className="inline-flex items-center gap-2 text-xl md:text-2xl font-bold underline underline-offset-4 hover:text-secondary transition-colors"><Mail className="w-5 h-5" />kit@ac.zw</a>
+        <a href="mailto:info@kit.ac.zw" className="inline-flex items-center gap-2 text-xl md:text-2xl font-bold underline underline-offset-4 hover:text-secondary transition-colors"><Mail className="w-5 h-5" />info@kit.ac.zw</a>
         <div className="mt-8">
           <Link to="/contact" className="inline-flex items-center gap-2 rounded-lg bg-secondary hover:bg-secondary-light text-white font-semibold px-7 py-3 transition-colors">Send an enquiry <ArrowRight className="w-4 h-4" /></Link>
         </div>

@@ -7,7 +7,10 @@ function createApp({ config, chatService, logger = console }) {
   const app = express();
   app.set('trust proxy', config.trustProxyHops);
 
-  const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:8081')
+  const allowedOrigins = (
+    process.env.CORS_ORIGIN ||
+    'http://localhost:8081,http://127.0.0.1:8081'
+  )
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);

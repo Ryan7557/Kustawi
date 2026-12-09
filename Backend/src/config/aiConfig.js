@@ -1,6 +1,7 @@
 const DEFAULTS = Object.freeze({
-  provider: 'openai',
+  provider: 'gemini',
   model: 'gpt-4o-mini',
+  geminiModel: 'gemini-3.5-flash-lite',
   temperature: 0.2,
   maxOutputTokens: 800,
   timeoutMs: 20000,
@@ -39,16 +40,20 @@ function parseNumber(value, name, fallback, { min, max, integer = false }) {
 function loadAiConfig(env = process.env) {
   const enabled = parseBoolean(env.AI_ENABLED, 'AI_ENABLED', false);
   const provider = (env.AI_PROVIDER || DEFAULTS.provider).trim().toLowerCase();
-  if (provider !== 'openai') {
-    throw new ConfigurationError('AI_PROVIDER must be "openai".');
+  if (provider !== 'openai' && provider !== 'gemini') {
+    throw new ConfigurationError('AI_PROVIDER must be "openai" or "gemini".');
   }
 
-  const apiKey = (env.OPENAI_API_KEY || '').trim();
+  const apiKey = (
+    (provider === 'gemini' ? env.GEMINI_API_KEY : env.OPENAI_API_KEY) || ''
+  ).trim();
   if (enabled && !apiKey) {
-    throw new ConfigurationError('OPENAI_API_KEY is required when AI_ENABLED=true.');
+    const keyName = provider === 'gemini' ? 'GEMINI_API_KEY' : 'OPENAI_API_KEY';
+    throw new ConfigurationError(`${keyName} is required when AI_ENABLED=true.`);
   }
 
-  const model = (env.AI_MODEL || DEFAULTS.model).trim();
+  const defaultModel = provider === 'gemini' ? DEFAULTS.geminiModel : DEFAULTS.model;
+  const model = (env.AI_MODEL || defaultModel).trim();
   if (!model || model.length > 100) {
     throw new ConfigurationError('AI_MODEL must be between 1 and 100 characters.');
   }
