@@ -82,8 +82,8 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   return (
-    <nav className="bg-white sticky top-0 z-50 shadow-md border-b border-primary/10">
-      <div className="max-w-[1600px] mx-auto flex items-center justify-between py-2 px-4 gap-4">
+    <nav className="bg-secondary sticky top-0 z-50 shadow-md border-b border-white/15">
+      <div className="max-w-[1600px] mx-auto flex items-center justify-center py-2 px-4 gap-4">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity shrink-0">
           <div className="bg-white rounded-xl p-1.5 shadow-sm">
@@ -108,9 +108,9 @@ const Navbar = () => {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <button
-                          className={`group flex items-center gap-1 bg-transparent text-primary/80 font-medium hover:text-primary hover:bg-primary/5 data-[state=open]:text-primary data-[state=open]:bg-primary/5 transition-colors px-3 py-2 rounded-md text-sm outline-none focus:outline-none ${
+                          className={`group flex items-center gap-1 bg-transparent text-white/90 font-medium hover:text-white hover:bg-white/10 data-[state=open]:text-white data-[state=open]:bg-white/10 transition-colors px-3 py-2 rounded-md text-sm outline-none focus:outline-none ${
                             location.pathname === item.path
-                              ? "bg-primary/10 text-primary font-semibold"
+                              ? "bg-white/15 text-white font-semibold"
                               : ""
                           }`}
                         >
@@ -138,7 +138,7 @@ const Navbar = () => {
                   ) : (
                     <Link to={item.path}>
                       <NavigationMenuLink
-                        className={`${navigationMenuTriggerStyle()} bg-transparent text-primary/80 font-medium hover:text-primary hover:bg-primary/5 transition-colors text-sm ${
+                        className={`${navigationMenuTriggerStyle()} bg-transparent text-white/90 font-medium hover:text-white hover:bg-white/10 transition-colors text-sm ${
                           location.pathname === item.path
                             ? "bg-primary/10 text-primary font-semibold"
                             : ""
@@ -165,7 +165,7 @@ const Navbar = () => {
         {/* Mobile toggle */}
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="lg:hidden text-primary p-2 hover:bg-primary/5 rounded-md transition-colors"
+          className="lg:hidden text-white p-2 hover:bg-white/10 rounded-md transition-colors"
         >
           {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
@@ -173,17 +173,17 @@ const Navbar = () => {
 
       {/* Mobile Nav */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 w-full bg-white border-t border-primary/10 max-h-[calc(100vh-80px)] overflow-y-auto shadow-2xl">
+        <div className="lg:hidden absolute top-full left-0 w-full bg-secondary border-t border-white/15 max-h-[calc(100vh-80px)] overflow-y-auto shadow-2xl">
           {navItems.map((item) => (
-            <div key={item.label} className="border-b border-primary/5 last:border-0">
+            <div key={item.label} className="border-b border-white/15 last:border-0">
               <div className="flex items-center justify-between">
                 <Link
                   to={item.path}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`block px-5 py-3.5 text-sm font-medium flex-1 transition-colors ${
                     location.pathname === item.path
-                      ? "text-secondary bg-primary/5"
-                      : "text-primary/80 hover:bg-primary/5 hover:text-primary"
+                      ? "text-white bg-white/15"
+                      : "text-white/90 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   {item.label}
@@ -195,7 +195,7 @@ const Navbar = () => {
                         openDropdown === item.label ? null : item.label
                       )
                     }
-                    className="px-4 py-3.5 text-primary/60 w-12 flex justify-center items-center hover:bg-primary/5 hover:text-primary transition-colors"
+                    className="px-4 py-3.5 text-white/70 w-12 flex justify-center items-center hover:bg-white/10 hover:text-white transition-colors"
                   >
                     <ChevronDown
                       className={`w-4 h-4 transition-transform ${
@@ -206,7 +206,7 @@ const Navbar = () => {
                 )}
               </div>
               {item.children && openDropdown === item.label && (
-                <div className="bg-primary/5 pl-5 border-l-2 border-secondary/40 ml-4 mb-1">
+                <div className="bg-black/10 pl-5 border-l-2 border-white/40 ml-4 mb-1">
                   {item.children.map((child) => (
                     <Link
                       key={child.label}
@@ -214,8 +214,8 @@ const Navbar = () => {
                       onClick={() => setIsMobileMenuOpen(false)}
                       className={`block px-4 py-2.5 text-sm transition-colors ${
                         location.pathname === child.path
-                          ? "text-secondary font-semibold"
-                          : "text-primary/70 hover:text-primary"
+                          ? "text-white font-semibold"
+                          : "text-white/75 hover:text-white"
                       }`}
                     >
                       {child.label}
