@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin, Landmark, Smartphone } from "lucide-react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFacebook, faInstagram, faLinkedin, faXTwitter, faTiktok } from "@fortawesome/free-brands-svg-icons";
+import { socialLinks } from "./socialLinks";
 
 const Footer = () => {
   return (
@@ -22,23 +22,7 @@ const Footer = () => {
             </p>
             {/* Social icons */}
             <div className="flex gap-3 mt-1">
-              {[
-                { href: "#", icon: faFacebook, label: "Facebook" },
-                { href: "#", icon: faInstagram, label: "Instagram" },
-                {
-                  href: "https://www.linkedin.com/company/kustawi-institute-of-technology/",
-                  icon: faLinkedin,
-                  label: "LinkedIn",
-                  external: true,
-                },
-                { href: "#", icon: faXTwitter, label: "X (Twitter)" },
-                {
-                  href: "https://www.tiktok.com/@kustawi6?_r=1&_t=ZS-94ni0wgQQ8W",
-                  icon: faTiktok,
-                  label: "TikTok",
-                  external: true,
-                },
-              ].map(({ href, icon, label, external }) => (
+              {socialLinks.map(({ href, icon, label, external }) => (
                 <a
                   key={label}
                   href={href}

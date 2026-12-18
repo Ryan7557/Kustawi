@@ -87,6 +87,7 @@ const Resources = lazy(() => import("./pages/Resources"));
 const Contact = lazy(() => import("./pages/Contact"));
 const News = lazy(() => import("./pages/News"));
 const Team = lazy(() => import("./pages/Team"));
+const Search = lazy(() => import("./pages/Search"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -192,6 +193,17 @@ const AnimatedRoutes = () => {
             <Suspense fallback={<PageSkeleton />}>
               <PageTransition>
                 <Team />
+              </PageTransition>
+            </Suspense>
+          }
+        />
+
+        <Route
+          path="/search"
+          element={
+            <Suspense fallback={<PageSkeleton />}>
+              <PageTransition>
+                <Search />
               </PageTransition>
             </Suspense>
           }
