@@ -284,58 +284,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* ── CTA Banner ── */}
-      <section className="relative py-28 overflow-hidden bg-secondary">
-        {/* Subtle decorative accent lines */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-20 -right-20 w-96 h-96 rounded-full border border-white/10" />
-          <div className="absolute -bottom-32 -left-16 w-[28rem] h-[28rem] rounded-full border border-white/10" />
-          <div className="absolute top-1/2 left-1/4 w-1 h-24 bg-white/15 rounded-full" />
-          <div className="absolute top-1/3 right-1/3 w-1 h-16 bg-white/10 rounded-full" />
-        </div>
 
-        <div className="container mx-auto px-4 relative z-10 text-center max-w-3xl">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-6"
-          >
-            <span className="inline-block px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-xs uppercase tracking-widest font-bold">
-              Shape the Future
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight">
-              Start Your Digital Future Today
-            </h2>
-            <p className="text-white/85 font-body text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
-              Join a new generation of innovators, creators, and industry-ready professionals shaping Zimbabwe's digital economy.
-            </p>
-            <div className="flex flex-wrap gap-4 justify-center pt-2">
-              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-white hover:bg-gray-100 text-secondary font-bold px-10 py-6 h-auto text-base rounded-xl shadow-xl transition-colors"
-                >
-                  <Link to="/admissions#apply">Apply Now</Link>
-                </Button>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-white/10 border-2 border-white/25 text-white hover:bg-white/20 font-semibold px-8 py-6 h-auto text-base rounded-xl backdrop-blur-sm transition-colors"
-                >
-                  <Link to="/programs">
-                    View Courses <ChevronRight className="w-4 h-4 ml-1 inline" />
-                  </Link>
-                </Button>
-              </motion.div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
     </div>
   );
 };
