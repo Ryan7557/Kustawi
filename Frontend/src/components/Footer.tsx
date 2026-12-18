@@ -5,7 +5,7 @@ import { faFacebook, faInstagram, faLinkedin, faXTwitter, faTiktok } from "@fort
 
 const Footer = () => {
   return (
-    <footer className="bg-white text-primary border-t border-primary/10">
+    <footer className="bg-secondary text-white border-t border-white/15">
       <div className="container mx-auto px-4 pt-12 pb-6">
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-10">
           {/* Brand column */}
@@ -14,10 +14,10 @@ const Footer = () => {
               <img
                 src="/logo.png"
                 alt="Kustawi Institute of Technology"
-                className="h-32 w-auto object-contain bg-transparent"
+                className="h-32 w-auto object-contain bg-transparent brightness-0 invert"
               />
             </Link>
-            <p className="text-sm text-primary/70 leading-relaxed font-body">
+            <p className="text-sm text-white/75 leading-relaxed font-body">
               Bridging the digital skills gap. Empowering previously disadvantaged talent across Zimbabwe and Africa.
             </p>
             {/* Social icons */}
@@ -44,7 +44,7 @@ const Footer = () => {
                   href={href}
                   aria-label={label}
                   {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="w-8 h-8 rounded-lg bg-primary/5 hover:bg-secondary flex items-center justify-center transition-colors text-primary/70 hover:text-white"
+                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors text-white/75 hover:text-white"
                 >
                   <FontAwesomeIcon icon={icon} className="w-4 h-4" />
                 </a>
@@ -54,7 +54,7 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-display font-semibold text-primary mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
+            <h4 className="font-display font-semibold text-white mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
             <ul className="space-y-2.5">
               {[
                 { label: "Programmes", to: "/programs" },
@@ -63,7 +63,7 @@ const Footer = () => {
                 { label: "Shop", to: "/shop" },
               ].map(({ label, to }) => (
                 <li key={label}>
-                  <Link to={to} className="text-sm text-primary/70 hover:text-secondary transition-colors font-body">
+                  <Link to={to} className="text-sm text-white/75 hover:text-secondary transition-colors font-body">
                     {label}
                   </Link>
                 </li>
@@ -73,7 +73,7 @@ const Footer = () => {
 
           {/* Support */}
           <div>
-            <h4 className="font-display font-semibold text-primary mb-4 text-sm uppercase tracking-wider">Support</h4>
+            <h4 className="font-display font-semibold text-white mb-4 text-sm uppercase tracking-wider">Support</h4>
             <ul className="space-y-2.5">
               {[
                 { label: "About Us", to: "/about" },
@@ -82,7 +82,7 @@ const Footer = () => {
                 { label: "FAQs", to: "/admissions#faqs" },
               ].map(({ label, to }) => (
                 <li key={label}>
-                  <Link to={to} className="text-sm text-primary/70 hover:text-secondary transition-colors font-body">
+                  <Link to={to} className="text-sm text-white/75 hover:text-secondary transition-colors font-body">
                     {label}
                   </Link>
                 </li>
@@ -92,31 +92,31 @@ const Footer = () => {
 
           {/* Contact Info */}
           <div>
-            <h4 className="font-display font-semibold text-primary mb-4 text-sm uppercase tracking-wider">Contact</h4>
+            <h4 className="font-display font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact</h4>
             <div className="space-y-3">
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-secondary mt-0.5 shrink-0" />
-                <span className="text-sm text-primary/70 font-body">Harare North Address: 175 Waller Avenue
+                <MapPin className="w-4 h-4 text-white mt-0.5 shrink-0" />
+                <span className="text-sm text-white/75 font-body">Harare North Address: 175 Waller Avenue
 Groombridge
 Harare
 Zimbabwe</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-secondary mt-0.5 shrink-0" />
+                <MapPin className="w-4 h-4 text-white mt-0.5 shrink-0" />
                
-<span className="text-sm text-primary/70 font-body">CBD Address: 23 Tanganyika House, Ground Floor (Corner of 3rd Street & Kwame Nkrumah Avenue), Harare, Zimbabwe</span>
+<span className="text-sm text-white/75 font-body">CBD Address: 23 Tanganyika House, Ground Floor (Corner of 3rd Street & Kwame Nkrumah Avenue), Harare, Zimbabwe</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <Phone className="w-4 h-4 text-secondary mt-0.5 shrink-0" />
-                <div className="flex flex-col text-sm text-primary/70 font-body gap-0.5">
+                <Phone className="w-4 h-4 text-white mt-0.5 shrink-0" />
+                <div className="flex flex-col text-sm text-white/75 font-body gap-0.5">
                   <span>Phone / WhatsApp:+263 777 996 402</span>
                   <span>+263 77 652 7713 / +263 242 706476</span>
                   <span>+27 83 708 2515</span>
                 </div>
               </div>
               <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-secondary shrink-0" />
-                <a href="mailto:info@kit.ac.zw" className="text-sm text-primary/70 hover:text-secondary transition-colors font-body">
+                <Mail className="w-4 h-4 text-white shrink-0" />
+                <a href="mailto:info@kit.ac.zw" className="text-sm text-white/75 hover:text-secondary transition-colors font-body">
                   info@kit.ac.zw
                 </a>
               </div>
@@ -131,27 +131,27 @@ Zimbabwe</span>
           </div>
           {/* Payment Details */}
           <div>
-            <h4 className="font-display font-semibold text-primary mb-4 text-sm uppercase tracking-wider">Make a Payment</h4>
+            <h4 className="font-display font-semibold text-white mb-4 text-sm uppercase tracking-wider">Make a Payment</h4>
             <div className="space-y-5">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <Landmark className="w-5 h-5 text-secondary shrink-0" aria-hidden="true" />
-                  <h5 className="font-semibold text-sm text-primary">Bank Transfer</h5>
+                  <Landmark className="w-5 h-5 text-white shrink-0" aria-hidden="true" />
+                  <h5 className="font-semibold text-sm text-white">Bank Transfer</h5>
                 </div>
-                <div className="text-sm text-primary/70 font-body space-y-1">
+                <div className="text-sm text-white/75 font-body space-y-1">
                   <p>Zimbabwe Women&apos;s MicroFinance Bank (ZWMB)</p>
                   <p>Account name: Kustawi Institute of Technology</p>
-                  <p>Account number: <span className="font-semibold text-primary">340101836250101</span></p>
+                  <p>Account number: <span className="font-semibold text-white">340101836250101</span></p>
                 </div>
               </div>
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <Smartphone className="w-5 h-5 text-green-700 shrink-0" aria-hidden="true" />
-                  <h5 className="font-semibold text-sm text-primary">EcoCash</h5>
+                  <Smartphone className="w-5 h-5 text-white shrink-0" aria-hidden="true" />
+                  <h5 className="font-semibold text-sm text-white">EcoCash</h5>
                 </div>
-                <div className="text-sm text-primary/70 font-body space-y-1">
+                <div className="text-sm text-white/75 font-body space-y-1">
                   <p>Account name: Shelter Matsa</p>
-                  <p>Number: <span className="font-semibold text-primary">+263 77 357 5515</span></p>
+                  <p>Number: <span className="font-semibold text-white">+263 77 357 5515</span></p>
                 </div>
               </div>
             </div>
@@ -159,7 +159,7 @@ Zimbabwe</span>
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-primary/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-primary/60 font-body">
+        <div className="border-t border-white/20 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/65 font-body">
           <span>© {new Date().getFullYear()} Kustawi Institute of Technology. All rights reserved.</span>
           <span className="hidden sm:block">Zimbabwe's Industry-Ready Digital Institute</span>
         </div>
