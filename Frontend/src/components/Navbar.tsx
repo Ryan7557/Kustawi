@@ -84,20 +84,6 @@ const Navbar = () => {
   return (
     <nav className="bg-secondary sticky top-0 z-50 shadow-md border-b border-white/15">
       <div className="max-w-[1600px] mx-auto flex items-center justify-center py-2 px-4 gap-4">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity shrink-0">
-          <div className="bg-white rounded-xl p-1.5 shadow-sm">
-            <img
-              src="/logo.png"
-              alt="Kustawi Institute of Technology"
-              className="h-16 w-auto object-contain"
-            />
-          </div>
-          <span className="font-display font-bold text-lg tracking-tight text-primary leading-tight hidden xl:block">
-            Kustawi Institute of Technology
-          </span>
-        </Link>
-
         {/* Desktop Nav */}
         <div className="hidden lg:flex items-center gap-2 flex-1 justify-center">
           <NavigationMenu>
@@ -140,7 +126,7 @@ const Navbar = () => {
                       <NavigationMenuLink
                         className={`${navigationMenuTriggerStyle()} bg-transparent text-white/90 font-medium hover:text-white hover:bg-white/10 transition-colors text-sm ${
                           location.pathname === item.path
-                            ? "bg-primary/10 text-primary font-semibold"
+                            ? "bg-white/15 text-white font-semibold"
                             : ""
                         }`}
                       >
@@ -157,7 +143,7 @@ const Navbar = () => {
         {/* Apply Now CTA */}
         <Link
           to="/admissions#apply"
-          className="hidden lg:inline-flex items-center gap-1.5 bg-secondary hover:bg-secondary-light text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition-colors shrink-0 shadow-sm"
+          className="hidden lg:inline-flex items-center gap-1.5 bg-white hover:bg-white/90 text-secondary font-semibold text-sm px-5 py-2.5 rounded-lg transition-colors shrink-0 shadow-sm"
         >
           Apply Now
         </Link>
@@ -230,7 +216,7 @@ const Navbar = () => {
             <Link
               to="/admissions#apply"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block w-full text-center bg-secondary hover:bg-secondary-light text-white font-semibold text-sm px-5 py-3 rounded-lg transition-colors"
+              className="block w-full text-center bg-white hover:bg-white/90 text-secondary font-semibold text-sm px-5 py-3 rounded-lg transition-colors"
             >
               Apply Now
             </Link>
