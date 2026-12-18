@@ -7,7 +7,7 @@ const Footer = () => {
   return (
     <footer className="bg-white text-primary border-t border-primary/10">
       <div className="container mx-auto px-4 pt-12 pb-6">
-        <div className="grid md:grid-cols-4 gap-10 mb-10">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-10">
           {/* Brand column */}
           <div className="flex flex-col gap-4">
             <Link to="/" className="inline-block w-fit">
@@ -129,67 +129,34 @@ Zimbabwe</span>
               Apply Now →
             </Link>
           </div>
+          {/* Payment Details */}
+          <div>
+            <h4 className="font-display font-semibold text-primary mb-4 text-sm uppercase tracking-wider">Make a Payment</h4>
+            <div className="space-y-5">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Landmark className="w-5 h-5 text-secondary shrink-0" aria-hidden="true" />
+                  <h5 className="font-semibold text-sm text-primary">Bank Transfer</h5>
+                </div>
+                <div className="text-sm text-primary/70 font-body space-y-1">
+                  <p>Zimbabwe Women&apos;s MicroFinance Bank (ZWMB)</p>
+                  <p>Account name: Kustawi Institute of Technology</p>
+                  <p>Account number: <span className="font-semibold text-primary">340101836250101</span></p>
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Smartphone className="w-5 h-5 text-green-700 shrink-0" aria-hidden="true" />
+                  <h5 className="font-semibold text-sm text-primary">EcoCash</h5>
+                </div>
+                <div className="text-sm text-primary/70 font-body space-y-1">
+                  <p>Account name: Shelter Matsa</p>
+                  <p>Number: <span className="font-semibold text-primary">+263 77 357 5515</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-
-        {/* Make a Payment */}
-        <section className="border-t border-primary/10 pt-8 mb-10" aria-labelledby="payment-heading">
-          <div className="mb-5">
-            <h3 id="payment-heading" className="font-display font-semibold text-primary text-sm uppercase tracking-wider">
-              Make a Payment
-            </h3>
-            <p className="text-sm text-primary/65 font-body mt-1">
-              Use either of the payment methods below to pay Kustawi Institute of Technology.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-primary/10 bg-primary/[0.03] p-5">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                  <Landmark className="w-6 h-6" aria-hidden="true" />
-                </span>
-                <div>
-                  <h4 className="font-display font-semibold text-primary">Bank Transfer</h4>
-                  <p className="text-xs text-primary/60 font-body">Kustawi Institute of Technology</p>
-                </div>
-              </div>
-              <dl className="space-y-2 text-sm font-body">
-                <div>
-                  <dt className="text-primary/60">Bank</dt>
-                  <dd className="text-primary font-medium">Zimbabwe Women&apos;s MicroFinance Bank (ZWMB)</dd>
-                </div>
-                <div>
-                  <dt className="text-primary/60">Account name</dt>
-                  <dd className="text-primary font-medium">Kustawi Institute of Technology</dd>
-                </div>
-                <div>
-                  <dt className="text-primary/60">Account number</dt>
-                  <dd className="text-primary font-semibold tracking-wide">340101836250101</dd>
-                </div>
-              </dl>
-            </div>
-            <div className="rounded-xl border border-primary/10 bg-primary/[0.03] p-5">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="w-11 h-11 rounded-lg bg-green-100 flex items-center justify-center text-green-700">
-                  <Smartphone className="w-6 h-6" aria-hidden="true" />
-                </span>
-                <div>
-                  <h4 className="font-display font-semibold text-primary">EcoCash</h4>
-                  <p className="text-xs text-primary/60 font-body">Mobile money payment</p>
-                </div>
-              </div>
-              <dl className="space-y-2 text-sm font-body">
-                <div>
-                  <dt className="text-primary/60">Account name</dt>
-                  <dd className="text-primary font-medium">Shelter Matsa</dd>
-                </div>
-                <div>
-                  <dt className="text-primary/60">EcoCash number</dt>
-                  <dd className="text-primary font-semibold tracking-wide">+263 77 357 5515</dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-        </section>
 
         {/* Bottom bar */}
         <div className="border-t border-primary/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-primary/60 font-body">
