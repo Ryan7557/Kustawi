@@ -577,6 +577,19 @@ function textOf(m: UIMessage): string {
 // Global Floating Chat Wrapper
 export function FloatingChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setHasScrolled(true);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
     <>
@@ -593,8 +606,19 @@ export function FloatingChatWidget() {
           </div>
         </div>
       )}
+      {hasScrolled && !isOpen && (
+        <div
+          aria-hidden="true"
+          className="fixed bottom-8 right-[5.5rem] z-50 whitespace-nowrap rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-primary shadow-lg ring-1 ring-border animate-in fade-in slide-in-from-right-2"
+        >
+          Click Me if you want to chat
+          <span className="absolute -right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 bg-white" />
+        </div>
+      )}
       <Button
         onClick={() => setIsOpen(!isOpen)}
+        aria-label={isOpen ? "Close chat" : "Open chat"}
+        aria-expanded={isOpen}
         className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-xl bg-primary text-primary-foreground hover:bg-primary/90 z-50 p-0"
       >
         {isOpen ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
